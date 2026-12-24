@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { halfLifeDays, remainingValue } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('5 inflation regimes present', () => assert.equal(data.regimes.length, 5));
+test('100%/mo half-life equals exact 1 month (~30.44 d)', () => assert.ok(Math.abs(halfLifeDays(100) - 30.4375) < 0.01));
+test('50%/mo Cagan threshold half-life ~52 days', () => { const d = halfLifeDays(50); assert.ok(d > 50 && d < 55); });
+test('200%/mo half-life < 20 days', () => assert.ok(halfLifeDays(200) < 20));
+test('zero inflation gives Infinity half-life', () => assert.equal(halfLifeDays(0), Infinity));
+test('remainingValue(1000, 1, 100) = 500', () => assert.equal(remainingValue(1000, 1, 100), 500));
+test('remainingValue(1000, 0, 50) = 1000', () => assert.equal(remainingValue(1000, 0, 50), 1000));
+test('strictly decreasing half-life as pi rises', () => assert.ok(halfLifeDays(50) < halfLifeDays(10) && halfLifeDays(10) < halfLifeDays(2)));
+test('10%/mo cuts $1000 below $320 in 12 months', () => assert.ok(remainingValue(1000, 12, 10) < 320));
+test('normal 0.3%/mo lasts > 18 years', () => assert.ok(halfLifeDays(0.3) / 365 > 18));
+test('regimes sorted ascending by pi_mo', () => { for(let i=0;i<4;i++) assert.ok(data.regimes[i].pi_mo < data.regimes[i+1].pi_mo); });
+test('all pi_mo positive', () => data.regimes.forEach(r => assert.ok(r.pi_mo > 0)));

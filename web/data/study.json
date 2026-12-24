@@ -1,0 +1,1 @@
+{"schema":"hyperinfl-v1","regimes":[{"id":"normal","label":"Normal (0.3%/mo ≈ 3.7%/yr)","pi_mo":0.3},{"id":"high","label":"High (2%/mo ≈ 27%/yr)","pi_mo":2.0},{"id":"severe","label":"Severe (10%/mo ≈ 214%/yr)","pi_mo":10.0},{"id":"cagan","label":"Hyperinflation (50%/mo)","pi_mo":50.0},{"id":"extreme","label":"Extreme (200%/mo)","pi_mo":200.0}]}

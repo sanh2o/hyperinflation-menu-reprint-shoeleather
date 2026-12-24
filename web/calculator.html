@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Calculator · Hyperinflation Shoeleather Clock</title>
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero" style="padding-bottom:0">
+  <div class="kicker">Interactive Lab · #367 · Strange money & economic traps</div>
+  <h1>Dial monthly inflation rate (%) & starting cash</h1>
+</section>
+<div class="calc">
+  <aside class="card side">
+<div class="ctl"><label>Monthly inflation π (%) <span class="v" id="l-pi"></span></label><input id="r-pi" type="range" min="1" max="100" step="1" value="25"></div>
+<div class="ctl"><label>Starting cash ($) <span class="v" id="l-c"></span></label><input id="r-c" type="range" min="100" max="5000" step="100" value="1000"></div></aside>
+  <section>
+    <div class="kpis" id="ck" style="margin-bottom:16px"></div>
+    <div class="card panel">
+      <h3 id="cc-title">Buying power of $100 over 12 months</h3>
+      <div id="cc"></div>
+    </div>
+  </section>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { halfLifeDays, remainingValue } from './js/model.js';
+renderChrome({ brandMain: "Banknote Half-Life", brandSub: "Buying-Power Evaporation", repo: "https://github.com/sanh2o/hyperinflation-menu-reprint-shoeleather", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'calc', footerHtml: '<span>Zero-LLM browser math</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const rp=document.getElementById('r-pi'), rc=document.getElementById('r-c');
+function render(){
+  const pi=+rp.value, c=+rc.value, d=halfLifeDays(pi), end=remainingValue(c,12,pi);
+  document.getElementById('l-pi').textContent=`${pi}%/mo`;
+  document.getElementById('l-c').textContent=`$${c}`;
+  document.getElementById('ck').innerHTML=`<div class="kpi warn"><b>${d.toFixed(1)} d</b><span>Buying-power half-life</span></div><div class="kpi warn"><b>$${end.toFixed(0)}</b><span>Left after 12 mo</span></div><div class="kpi"><b>${Math.round((Math.pow(1+pi/100,12)-1)*100)}%</b><span>Annualized inflation</span></div><div class="kpi"><b>${remainingValue(c,1,pi).toFixed(0)}</b><span>Left after 1 mo</span></div>`;
+  const host=clear(document.getElementById('cc')),W=560,H=195,xs=[0,1,2,3,4,5,6,7,8,9,10,11,12],ys=xs.map(m=>remainingValue(c,m,pi));
+  const sx=scale(0,12,56,W-30), sy=scale(0,c*1.05,155,20);
+  const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},host);
+  ticks(c,4).forEach(t=>{svg('line',{x1:56,x2:W-30,y1:sy(t),y2:sy(t),stroke:COL.line},g);text(g,50,sy(t)+4,`$${t.toFixed(0)}`,{'text-anchor':'end','font-size':9.5});});
+  svg('path',{d:xs.map((x,i)=>`${i?'L':'M'}${sx(x).toFixed(1)},${sy(ys[i]).toFixed(1)}`).join(' '),fill:'none',stroke:COL.terra,'stroke-width':2.5},g);
+  [0,3,6,9,12].forEach(x=>text(g,sx(x),172,`M${x}`,{'text-anchor':'middle','font-size':10}));
+}
+[rp,rc].forEach(e=>{e.addEventListener('input',render);e.addEventListener('change',render);});
+render();
+;(() => {
+  const sync = () => {
+    const qs = new URLSearchParams();
+    document.querySelectorAll('input[type="range"],select').forEach((el, i) => qs.set(el.id || `p${i}`, el.value));
+    if ([...qs.keys()].length) history.replaceState(null, '', `?${qs.toString()}`);
+  };
+  document.querySelectorAll('input[type="range"],select').forEach((el) => {
+    el.addEventListener('input', sync);
+    el.addEventListener('change', sync);
+  });
+})();
+</script>
+</body></html>

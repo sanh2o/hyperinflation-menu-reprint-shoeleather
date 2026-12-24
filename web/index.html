@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Hyperinflation Shoeleather Clock</title>
+<meta name="description" content="At 50% monthly inflation (the textbook hyperinflation line), how many days until your paycheck loses half its value?">
+<meta property="og:title" content="Hyperinflation Shoeleather Clock">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #367 · Strange money & economic traps · MoneyAtlas · AR / ZA / BR / GLOBAL</div>
+  <h1>At 50% monthly inflation (the textbook hyperinflation line), how many days until your paycheck loses half its value?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Days until cash loses 50% of its buying power (log scale)</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">At 50%/month (Cagan’s classic threshold), half your cash vanishes in just 51 days — forcing daily dashes to spend or swap.</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">Inflation rate vs. paycheck half-life</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { halfLifeDays } from './js/model.js';
+renderChrome({ brandMain: "Banknote Half-Life", brandSub: "Buying-Power Evaporation", repo: "https://github.com/sanh2o/hyperinflation-menu-reprint-shoeleather", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const rows=data.regimes.map(r=>({...r,days:halfLifeDays(r.pi_mo)}));
+document.getElementById('thesis').innerHTML = `Inflation acts like radioactive decay on paper money. Normal <strong>0.3%/mo</strong> takes <strong>${(rows[0].days/365).toFixed(0)} years</strong> to halve a dollar; <strong>50%/mo (Cagan hyperinflation)</strong> does it in <strong>${rows[3].days.toFixed(0)} days</strong>; <strong>200%/mo</strong> in just <strong>${rows[4].days.toFixed(1)} days</strong>.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>${(rows[0].days/365).toFixed(0)} yr</b><span>0.3%/mo normal</span></div><div class="kpi"><b>${rows[2].days.toFixed(0)} d</b><span>10%/mo severe</span></div><div class="kpi warn"><b>${rows[3].days.toFixed(0)} d</b><span>50%/mo hyper</span></div><div class="kpi warn"><b>${rows[4].days.toFixed(1)} d</b><span>200%/mo extreme</span></div>`;
+const W=680, H=215, sx=scale(0, 4.2, 225, W-80);
+const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},document.getElementById('chart'));
+rows.forEach((r,i)=>{const y=14+i*38, lv=Math.log10(r.days+1);text(g,217,y+17,r.label,{'text-anchor':'end','font-size':10.5});const b=svg('rect',{x:225,y:y+2,width:sx(lv)-225,height:22,rx:3,fill:r.days<100?COL.terra:COL.teal},g);text(g,sx(lv)+6,y+17,`${r.days>700?(r.days/365).toFixed(1)+' yr':r.days.toFixed(1)+' d'} (log)`,{class:'lbl'});hover(b,`<b>${r.label}</b><br>Half-life: ${r.days.toFixed(1)} days`);});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Regime</th><th class="num">Monthly π</th><th class="num">Half-life</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.label}</td><td class="num">${r.pi_mo}%</td><td class="num">${r.days>700?(r.days/365).toFixed(1)+' yr':r.days.toFixed(1)+' days'}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>
